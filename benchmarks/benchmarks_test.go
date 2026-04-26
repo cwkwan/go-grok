@@ -25,7 +25,7 @@ import (
 	tgrok "github.com/trivago/grok"
 	vgrok "github.com/vjeantet/grok"
 
-	"github.com/elastic/go-grok"
+	"github.com/cwkwan/go-grok"
 )
 
 // Comparison benchmarks

@@ -23,7 +23,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/elastic/go-grok"
+	"github.com/cwkwan/go-grok"
 )
 
 func TestMatch(t *testing.T) {

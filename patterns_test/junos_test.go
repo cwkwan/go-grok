@@ -20,8 +20,8 @@ package patterns_test
 import (
 	"testing"
 
-	"github.com/elastic/go-grok"
-	"github.com/elastic/go-grok/patterns"
+	"github.com/cwkwan/go-grok"
+	"github.com/cwkwan/go-grok/patterns"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

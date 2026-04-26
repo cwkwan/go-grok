@@ -23,7 +23,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/elastic/go-grok/patterns"
+	"github.com/cwkwan/go-grok/patterns"
 )
 
 const dotSep = "___"

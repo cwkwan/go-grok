@@ -27,10 +27,10 @@ import (
 	"github.com/magefile/mage/mg"
 
 	// mage:import
-	"github.com/elastic/go-grok/dev-tools/mage"
+	"github.com/cwkwan/go-grok/dev-tools/mage"
 
-	devtools "github.com/elastic/go-grok/dev-tools/mage"
-	"github.com/elastic/go-grok/dev-tools/mage/gotool"
+	devtools "github.com/cwkwan/go-grok/dev-tools/mage"
+	"github.com/cwkwan/go-grok/dev-tools/mage/gotool"
 )
 
 // Aliases are shortcuts to long target names.

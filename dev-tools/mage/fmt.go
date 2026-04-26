@@ -26,7 +26,7 @@ import (
 	"github.com/magefile/mage/mg"
 	"github.com/magefile/mage/sh"
 
-	"github.com/elastic/go-grok/dev-tools/mage/gotool"
+	"github.com/cwkwan/go-grok/dev-tools/mage/gotool"
 )
 
 const (
