@@ -1,4 +1,4 @@
-module github.com/elastic/go-grok
+module github.com/cwkwan/go-grok
 
 go 1.21.0
 
