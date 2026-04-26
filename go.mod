@@ -2,7 +2,7 @@ module github.com/cwkwan/go-grok
 
 go 1.21.0
 
-replace github.com/elastic/go-grok/dev-tools/mage => ./devtools/mage
+replace github.com/cwkwan/go-grok/dev-tools/mage => ./devtools/mage
 
 require (
 	github.com/elastic/go-licenser v0.4.1
