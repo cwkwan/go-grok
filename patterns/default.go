@@ -57,7 +57,7 @@ var Default map[string]string = map[string]string{
 	"HOSTPORT":   `%{IPORHOST}:%{POSINT}`,
 
 	// paths
-	"UNIXPATH":     `(/[\w_%!$@:.,+~-]+)+`,
+	"UNIXPATH":     `(/([\w_%!$@:.,+~-]+|\\.)*)+`,
 	"TTY":          `/dev/(pts|tty([pq])?)(\w+)?/?(?:[0-9]+)`,
 	"WINPATH":      `[A-Za-z]+:(\\[^\\?*]+)+`,
 	"URIPROTO":     `[A-Za-z][A-Za-z0-9+\.-]+`,
