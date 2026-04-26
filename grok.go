@@ -164,14 +164,14 @@ func (grok *Grok) MatchString(text string) bool {
 // ParseString parses text in a form of string and returns map[string]string with values
 // not converted to types according to hints.
 // When expression is not a match nil map is returned.
-func (grok *Grok) ParseString(text string) (map[string]string, error) {
+func (grok *Grok) ParseString(text string) ([]map[string]string, error) {
 	return grok.captureString(text)
 }
 
 // Parse parses text in a form of []byte and returns map[string][]byte with values
 // not converted to types according to hints.
 // When expression is not a match nil map is returned.
-func (grok *Grok) Parse(text []byte) (map[string][]byte, error) {
+func (grok *Grok) Parse(text []byte) ([]map[string][]byte, error) {
 	return grok.captureBytes(text)
 }
 
@@ -179,15 +179,19 @@ func (grok *Grok) Parse(text []byte) (map[string][]byte, error) {
 // typed according to type hints generated at compile time.
 // If hint is not found error returned is TypeNotProvided.
 // When expression is not a match nil map is returned.
-func (grok *Grok) ParseTyped(text []byte) (map[string]interface{}, error) {
+func (grok *Grok) ParseTyped(text []byte) ([]map[string]interface{}, error) {
 	captures, err := grok.captureTyped(text)
 	if err != nil {
 		return nil, err
 	}
 
-	captureBytes := make(map[string]interface{})
-	for k, v := range captures {
-		captureBytes[k] = v
+	captureBytes := make([]map[string]interface{}, len(captures))
+	for i, capture := range captures {
+		captureByte := make(map[string]interface{})
+		for k, v := range capture {
+			captureByte[k] = v
+		}
+		captureBytes[i] = captureByte
 	}
 
 	return captureBytes, nil
@@ -197,7 +201,7 @@ func (grok *Grok) ParseTyped(text []byte) (map[string]interface{}, error) {
 // typed according to type hints generated at compile time.
 // If hint is not found error returned is TypeNotProvided.
 // When expression is not a match nil map is returned.
-func (grok *Grok) ParseTypedString(text string) (map[string]interface{}, error) {
+func (grok *Grok) ParseTypedString(text string) ([]map[string]interface{}, error) {
 	return grok.ParseTyped([]byte(text))
 }
 
@@ -219,7 +223,7 @@ func (grok *Grok) compile(pattern string, namedCapturesOnly bool) error {
 	return nil
 }
 
-func (grok *Grok) captureString(text string) (map[string]string, error) {
+func (grok *Grok) captureString(text string) ([]map[string]string, error) {
 	return captureTypeFn(grok.re, text,
 		func(v, _ string) (string, error) {
 			return v, nil
@@ -227,7 +231,7 @@ func (grok *Grok) captureString(text string) (map[string]string, error) {
 	)
 }
 
-func (grok *Grok) captureBytes(text []byte) (map[string][]byte, error) {
+func (grok *Grok) captureBytes(text []byte) ([]map[string][]byte, error) {
 	return captureTypeFn(grok.re, string(text),
 		func(v, _ string) ([]byte, error) {
 			return []byte(v), nil
@@ -235,40 +239,48 @@ func (grok *Grok) captureBytes(text []byte) (map[string][]byte, error) {
 	)
 }
 
-func (grok *Grok) captureTyped(text []byte) (map[string]interface{}, error) {
+func (grok *Grok) captureTyped(text []byte) ([]map[string]interface{}, error) {
 	return captureTypeFn(grok.re, string(text), grok.convertMatch)
 }
 
-func captureTypeFn[K any](re *regexp.Regexp, text string, conversionFn func(v, key string) (K, error)) (map[string]K, error) {
-	captures := make(map[string]K)
-
-	matches := re.FindStringSubmatch(text)
-	if len(matches) == 0 {
-		return captures, nil
-	}
-
+func captureTypeFn[K any](re *regexp.Regexp, text string, conversionFn func(v, key string) (K, error)) ([]map[string]K, error) {
 	names := re.SubexpNames()
 	if len(names) == 0 {
-		return captures, nil
+		return make([]map[string]K, 0), nil
 	}
 
-	for i, name := range names {
-		if len(name) == 0 {
-			continue
-		}
+	matches := re.FindAllStringSubmatch(text, -1)
+	captures := make([]map[string]K, len(matches))
+	if len(matches) == 0 {
+		return captures, nil
+	}	
 
-		match := matches[i]
+	for i, match := range matches {
+		capture := make(map[string]K)
 		if len(match) == 0 {
+			captures[i] = capture
 			continue
 		}
 
-		if conversionFn != nil {
-			v, err := conversionFn(string(match), name)
-			if err != nil {
-				return nil, err
+		for j, name := range names {
+			if len(name) == 0 {
+				continue
 			}
-			captures[strings.ReplaceAll(name, dotSep, ".")] = v
+
+			submatch := match[j]
+			if len(submatch) == 0 {
+				continue
+			}
+
+			if conversionFn != nil {
+				v, err := conversionFn(string(submatch), name)
+				if err != nil {
+					return nil, err
+				}
+				capture[strings.ReplaceAll(name, dotSep, ".")] = v
+			}
 		}
+		captures[i] = capture
 	}
 
 	return captures, nil

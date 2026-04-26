@@ -201,9 +201,9 @@ func TestParse(t *testing.T) {
 			res, err := g.ParseString(tt.Text)
 			require.NoError(t, err)
 
-			require.Equal(t, len(tt.ExpectedMatches), len(res))
+			require.Equal(t, len(tt.ExpectedMatches), len(res[0]))
 			for k, v := range tt.ExpectedMatches {
-				val, found := res[k]
+				val, found := res[0][k]
 				require.True(t, found, "Key %q not found", k)
 				require.Equal(t, v, val)
 			}
@@ -267,10 +267,10 @@ func TestParseWithDefaultPatterns(t *testing.T) {
 			res, err := g.ParseString(tt.Text)
 			require.NoError(t, err)
 
-			require.Equal(t, len(tt.ExpectedMatches), len(res))
+			require.Equal(t, len(tt.ExpectedMatches), len(res[0]))
 
 			for k, v := range tt.ExpectedMatches {
-				val, found := res[k]
+				val, found := res[0][k]
 				require.True(t, found, "Key %q not found", k)
 				require.Equal(t, v, val)
 			}
@@ -333,10 +333,10 @@ func TestTypedParseWithDefaultPatterns(t *testing.T) {
 			res, err := g.ParseTypedString(tt.Text)
 			require.NoError(t, err)
 
-			require.Equal(t, len(tt.ExpectedTypedMatches), len(res))
+			require.Equal(t, len(tt.ExpectedTypedMatches), len(res[0]))
 
 			for k, v := range tt.ExpectedTypedMatches {
-				val, found := res[k]
+				val, found := res[0][k]
 				require.True(t, found, "Key %q not found", k)
 				require.Equal(t, v, val)
 			}
@@ -446,7 +446,7 @@ func TestDefaultPatterns(t *testing.T) {
 				require.NoError(t, err)
 
 				expKey := "result"
-				val, found := res[expKey]
+				val, found := res[0][expKey]
 				require.True(t, found, "Key %q not found", expKey)
 				require.Equal(t, sample, val)
 			})
